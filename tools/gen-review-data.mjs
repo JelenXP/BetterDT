@@ -435,6 +435,20 @@ const ratingSids = [];
 })(project[6]);
 const salesScript = /async ([A-Za-z0-9_]+)\(e,t\)\{tickDeviceSales\(/.exec(C3MAIN)?.[1];
 
+// the research cards of the research page (its _CATEGORY_ROWS): id -> [start day, part array, born column]; the game
+// offers levels up to the number of parts on the market (or the research table's top without an array) from the start
+// day on. auto-research.js counts them the same way (the game's own list also depends on the last drawn tab).
+const researchCards = (() => {
+  const i = C3MAIN.indexOf('_CATEGORY_ROWS={');
+  if (i < 0) return null;
+  let d = 0, j = i + '_CATEGORY_ROWS='.length;
+  for (; j < C3MAIN.length; j++) { const c = C3MAIN[j]; if (c === '{' || c === '[') d++; else if (c === '}' || c === ']') { d--; if (d === 0) break; } }
+  const pages = JSON.parse(C3MAIN.slice(i + '_CATEGORY_ROWS='.length, j + 1).replace(/([{,])(\d+):/g, '$1"$2":'));
+  const out = {};
+  for (const rows of Object.values(pages)) for (const r of rows) out[r[0]] = r[2] ? [r[1] || 0, r[2], r[3] | 0] : [r[1] || 0];
+  return out;
+})();
+
 const out = {
   gameVersion: String(project[16]),
   engines: Object.fromEntries(Object.entries(engines).map(([fn, e]) => [fn, {
@@ -442,7 +456,7 @@ const out = {
     categories: e.categories,
     aspects: e.aspects.map(({ a, b, kind, cat, group, gen }) => gen ? { a, b, kind, cat, group, gen } : { a, b, kind, cat, group }),
   }])),
-  research, counters, ratingSids, salesScript,
+  research, counters, ratingSids, salesScript, researchCards,
   closing: [[2629, 2658], [2659, 2688], [2689, 2718]],
   // design array columns (z) of a released device: rating, release day (the review screen writes them)
   releaseCol: 7, ratingCol: 5,
@@ -450,6 +464,7 @@ const out = {
 const checks = [];
 if (ratingSids.length !== 32) checks.push(`${ratingSids.length} rating writes, expected 32`);
 if (!salesScript) checks.push('no sales script');
+if (!researchCards || Object.keys(researchCards).length < 500) checks.push('research cards (_CATEGORY_ROWS) not found');
 for (const [id, r] of Object.entries(research)) if (!(r.cost > 0) || r.nameText < 0) checks.push(`research ${id} ${r.array}: cost ${r.cost}, name ${r.nameText}`);
 if (!LIST && !process.argv.includes('--groups') && !process.argv.includes('--counters')) {
   writeFileSync(join(ROOT, 'mod/mods/lib-review-data.js'),

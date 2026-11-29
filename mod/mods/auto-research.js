@@ -162,19 +162,30 @@ BetterDTKit.mod('auto-research', {
   // 5 levels, 6 parts on the market): its ResearchEngine stops at the table's top, and so does the list here.
   // The game's list also leaves out every card that was at its top level when the research screen was last drawn (it
   // reads the last drawn tab, ArrayResearchPage_Temp, for that), so a new level of such a card would only come once
-  // the player opens the screen again. For the ticked cards with a dated part array the level the game offers is
-  // counted here the way the game counts it: the parts of the array on the market today (lib-review-data.js).
+  // the player opens the screen again (cards unlocked by a date as well as cards with new parts). So for the ticked
+  // cards the level the game offers is counted here the way the game counts it (its _CATEGORY_ROWS, taken into
+  // lib-review-data.js): from the card's start day, the parts of its array on the market today, or the research
+  // table's top for a card without an array.
+  function offered(id, card, day) {
+    const top = Number(arr('ArrayResearch').getAt(id, 0)) || 0;
+    if (day < (card[0] || 0)) return 0;
+    if (!card[1]) return top;
+    const o = rt.objects[card[1]], parts = o && o.getFirstInstance();
+    if (!parts) return 0;
+    let max = 0;
+    for (let x = 0; x < parts.width; x++) if ((Number(parts.getAt(x, card[2] | 0)) || 0) <= day) max++;
+    return top > 0 ? Math.min(max, top) : max;
+  }
   function targets() {
     const out = new Map(), a = arr('ArrayResearch'), top = (id) => Number(a.getAt(id, 0)) || 0;
-    const cap = (id, to) => (top(id) > 0 ? Math.min(to, top(id)) : to);
-    for (const [id, to] of quiet(() => globalThis.debugResearchAllTargets())) out.set(id, cap(id, to));
-    const D = globalThis.BDTReviewData && BDTReviewData.research, day = today();
-    if (D) for (const id of cards.keys()) {
-      const r = D[id], o = r && rt.objects[r.array], parts = o && o.getFirstInstance();
-      if (!parts || day < (r.start || 0)) continue;
-      let max = 0;
-      for (let x = 0; x < parts.width; x++) if ((Number(parts.getAt(x, r.bornCol)) || 0) <= day) max++;
-      const to = cap(id, max);
+    for (const [id, to] of quiet(() => globalThis.debugResearchAllTargets())) out.set(id, top(id) > 0 ? Math.min(to, top(id)) : to);
+    const R = globalThis.BDTReviewData || {}, day = today();
+    const card = (id) => (R.researchCards ? R.researchCards[id]
+      : R.research && R.research[id] ? [R.research[id].start || 0, R.research[id].array, R.research[id].bornCol] : null);
+    for (const id of cards.keys()) {
+      const c = card(id);
+      if (!c) continue;
+      const to = offered(id, c, day);
       if (to > level(id) && to > (out.get(id) || 0)) out.set(id, to);
     }
     return out;

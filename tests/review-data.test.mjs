@@ -58,3 +58,11 @@ test('editor list counts of the dated arrays', () => {
   assert.ok(D.counters.ArrayBluetooth.length >= 10);
   for (const [a, sids] of Object.entries(D.counters)) assert.ok(dated.has(a) && sids.length && sids.every(Number.isFinite), a);
 });
+
+test('research cards of the research page: start day, part array and its born column', () => {
+  const C = D.researchCards;
+  assert.ok(Object.keys(C).length > 600);
+  assert.deepEqual(C[7], [4137]);
+  assert.deepEqual(C[19], [0, 'ArrayScreenTechnology_Smartphone', 1]);
+  for (const [id, r] of Object.entries(D.research)) assert.deepEqual(C[id], [r.start || 0, r.array, r.bornCol], id);
+});
