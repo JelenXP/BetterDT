@@ -180,7 +180,9 @@ BetterDTKit.mod('chip-compare', {
 
   function hide() { btn.style.display = 'none'; panel.style.display = 'none'; }
   function update() {
-    const layout = rt.layout ? rt.layout.name : '';
+    // rt.layout throws while the game switches screens
+    let layout = '';
+    try { layout = rt.layout ? rt.layout.name : ''; } catch { return; }
     const dev = String(gv.DeviceType);
     // a new device or the designer left: the pins go
     if (!/ PAGE /.test(layout) || dev !== device) { pins.cpu = pins.gpu = null; device = dev; }

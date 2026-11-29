@@ -8,7 +8,7 @@ const ENGINES = ['ConsoleCPU', 'Consoles', 'GPU', 'Gamepad', 'Headphones', 'Keyb
 
 test('all 16 engines', () => {
   assert.deepEqual(Object.keys(D.engines).sort(), ENGINES.map(e => 'ReviewsEngine_' + e).sort());
-  assert.match(D.gameVersion, /^1\.6/);
+  assert.match(D.gameVersion, /^1\.7/);
 });
 
 test('every aspect has a category of its type and a known kind', () => {

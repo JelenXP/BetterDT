@@ -1,15 +1,13 @@
 // Search and scroll bars – RESEARCH and INVESTING (company shares).
 //
-// RESEARCH: a search field at the start of the top bar finds research on all tabs, not only the open one. Results
-// show the research and its tab; picking one opens the tab, scrolls the card into view and lights it up. The list of
-// tabs on the left (31 of them, drawn by the game, wheel only) gets a scroll bar, and it no longer scrolls past its
-// end (the game let it scroll up to 2960 px, so the list could disappear: "Research Menu Bug" on the forum).
+// RESEARCH: the list of tabs on the left (31 of them, drawn by the game, wheel only) gets a scroll bar, and it no
+// longer scrolls past its end (the game let it scroll up to 2960 px, so the list could disappear: "Research Menu Bug"
+// on the forum). Since game 1.7 the game has its own research search, so the mod no longer adds one.
 // INVESTING STOCK: a search field in the header finds a company and opens it like a click on its card, and the list of
 // 107 companies gets a scroll bar and stops at both ends (the game did not stop it at all).
-// The scroll bars move the same layers the mouse wheel does; the research titles are read from the game's own cards,
-// tab by tab, the first time the field is used on a visit (the game builds a tab's cards in one go).
+// The scroll bars move the same layers the mouse wheel does.
 BetterDTKit.mod('list-search', {
-  needs: { objects: ['9patch3', 'Text'], vars: ['MiniPage', 'WheelScrollRate', 'EditorNotification', 'LanguageChoose'] },
+  needs: { objects: ['9patch3', 'Text'], vars: ['WheelScrollRate', 'EditorNotification', 'LanguageChoose'] },
 }, (rt, kit) => {
   const gv = rt.globalVars;
   const TXT = {
@@ -25,7 +23,6 @@ BetterDTKit.mod('list-search', {
   const plain = (s) => String(s || '').split('\n')[0].replace(/\[[^\]]*\]/g, '').replace(/\s+/g, ' ').replace(/[\s•·]+$/, '').trim();
   const fold = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  const call = (fn) => { try { rt.callFunction(fn); } catch (e) { BetterDT.log('[list-search]', fn, e); } };
   const bbox = (i) => i.getBoundingBox();
 
   // ── the lists the game draws on the canvas: layers that scroll together, the items, the scroll range ────────────
@@ -72,19 +69,6 @@ BetterDTKit.mod('list-search', {
   padding: 0 calc(var(--rs, 1) * 14px); border-radius: calc(var(--rs, 1) * 11px); border: 1px solid rgba(255,255,255,0.22);
   background: rgba(10,12,40,0.45); color: #fff; outline: none; font-family: "SofiaSansExtraCondensed-Medium", "Oswald", sans-serif;
   font-size: calc(var(--rs, 1) * 20px); letter-spacing: calc(var(--rs, 1) * 0.4px); }
-/* the research top bar with the search field: always one row, the same on every tab; with many device tabs the search
-   field gets narrower, and in a very narrow window the checkbox label too */
-#research-topbar.bdt-ls-bar { flex-wrap: nowrap; }
-/* the bar always holds the search field: on tabs without device tabs the game's smaller bar (rc-no-cats) is kept at
-   the usual size, so the cards do not jump between tabs */
-#research-root.rc-no-cats #research-topbar.bdt-ls-bar { min-height: calc(var(--rs, 1) * 58px);
-  padding-bottom: calc(var(--rs, 1) * 12px); margin-bottom: calc(var(--rs, 1) * 12px); }
-#research-root.rc-no-cats #research-topbar.bdt-ls-bar::after { display: block; }
-#research-topbar.bdt-ls-bar > * { flex-shrink: 0; }
-#research-topbar.bdt-ls-bar > .bdt-ls { flex: 0 1 calc(var(--rs, 1) * 260px); min-width: calc(var(--rs, 1) * 110px); }
-#research-topbar.bdt-ls-bar .bdt-ls-in { width: 100%; }
-#research-topbar.bdt-ls-bar #research-cats { flex-wrap: nowrap; }
-#research-topbar.bdt-ls-bar #research-hide-label { white-space: nowrap; flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .bdt-ls-in::placeholder { color: rgba(255,255,255,0.55); }
 .bdt-ls-in:focus { border-color: rgba(255,255,255,0.55); background: rgba(10,12,40,0.65); }
 .bdt-ls-res { position: absolute; left: 0; top: calc(100% + calc(var(--rs, 1) * 6px)); z-index: 40; min-width: 100%;
@@ -100,8 +84,6 @@ BetterDTKit.mod('list-search', {
 .bdt-ls-none { padding: calc(var(--rs, 1) * 7px) calc(var(--rs, 1) * 10px); color: rgba(255,255,255,0.6);
   font-family: "SofiaSansExtraCondensed-Medium", "Oswald", sans-serif; font-size: calc(var(--rs, 1) * 18px); }
 .bdt-ls-fixed { position: fixed; z-index: 30; margin: 0; }
-@keyframes bdt-ls-flash { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,214,90,0); } 30% { box-shadow: 0 0 0 4px rgba(255,214,90,0.95); } }
-.rc-card.bdt-ls-hit { animation: bdt-ls-flash 0.8s ease 2; }
 `;
   const style = document.createElement('style');
   style.id = 'dtmod-list-search';
@@ -216,67 +198,6 @@ BetterDTKit.mod('list-search', {
     return { wrap, input, reset() { list = null; } };
   }
 
-  // ── RESEARCH ───────────────────────────────────────────────────────────────────────────────────
-  const researchTabs = () => LISTS.RESEARCH.items().map(i => Number(i.instVars.CountryID)).filter(p => p > 0).sort((a, b) => a - b);
-  function tabName(p) {
-    const t = rt.objects.Text.getAllInstances().find(i => i.layer && i.layer.name === 'RESEARCH UI (Top)' && Number(i.instVars.CountryID) === p);
-    return t ? plain(t.text) : '';
-  }
-  // the tab like a click on it opens it (event sheet "RESEARCH UI [Engine]")
-  function showPage(p) {
-    gv.WheelScrollRate = 0;
-    gv.MiniPage = p;
-    call('Research_ButtonsOpacity');
-    call('ResearchPage');
-  }
-  function researchIndex() {
-    const start = Number(gv.MiniPage), scroller = document.querySelector('#research-scroll'), top = scroller ? scroller.scrollTop : 0;
-    const out = [], seen = new Set();
-    try {
-      for (const p of researchTabs()) {
-        if (Number(gv.MiniPage) !== p) showPage(p);
-        const sub = tabName(p);
-        for (const c of document.querySelectorAll('#research-grid .rc-card[data-rid]')) {
-          const id = c.dataset.rid, name = plain(c.querySelector('.rc-title-inner, .rc-title')?.textContent);
-          if (!name || seen.has(id)) continue;
-          seen.add(id);
-          out.push({ name, sub, page: p, id });
-        }
-      }
-    } finally {
-      if (Number(gv.MiniPage) !== start) showPage(start);
-      const s = document.querySelector('#research-scroll');
-      if (s) s.scrollTop = top;
-    }
-    return out;
-  }
-  function pickResearch(e) {
-    if (layoutName() !== 'RESEARCH') return;
-    if (Number(gv.MiniPage) !== e.page) showPage(e.page);
-    // the tab into view on the left
-    const g = geom(LISTS.RESEARCH);
-    const tab = g && g.items.find(i => Number(i.instVars.CountryID) === e.page);
-    if (tab) {
-      const b = bbox(tab), off = offset(g);
-      if (b.top - off < g.top || b.bottom - off > g.end) scrollTo(g, b.top - g.top - 2 * (b.bottom - b.top));
-    }
-    requestAnimationFrame(() => {
-      const c = document.querySelector(`#research-grid .rc-card[data-rid="${e.id}"]`);
-      if (!c) return;
-      c.scrollIntoView({ block: 'center', behavior: 'smooth' });
-      c.classList.remove('bdt-ls-hit');
-      void c.offsetWidth;
-      c.classList.add('bdt-ls-hit');
-    });
-  }
-  const rs = makeSearch(researchIndex, pickResearch);
-  function ensureResearch() {
-    const topbar = document.querySelector('#research-root #research-topbar');
-    if (!topbar) return;
-    if (rs.wrap.parentNode !== topbar) { topbar.insertBefore(rs.wrap, topbar.firstChild); rs.reset(); }
-    topbar.classList.add('bdt-ls-bar');
-  }
-
   // ── INVESTING STOCK ────────────────────────────────────────────────────────────────────────────
   function companyIndex() {
     const names = new Map();
@@ -326,7 +247,7 @@ BetterDTKit.mod('list-search', {
   let lastLayout = '';
   const onTick = kit.guard(() => {
     const name = layoutName(), list = LISTS[name];
-    if (name !== lastLayout) { lastLayout = name; rs.reset(); is.reset(); is.input.value = ''; rs.input.value = ''; }
+    if (name !== lastLayout) { lastLayout = name; is.reset(); is.input.value = ''; }
     const g = list ? geom(list) : null;
     cur = g;
     if (g) {
@@ -334,15 +255,12 @@ BetterDTKit.mod('list-search', {
       if (off > g.max || off < 0) { gv.WheelScrollRate = 0; scrollTo(g, off); }
     }
     placeBar(g);
-    if (name === 'RESEARCH') ensureResearch();
     if (name === 'INVESTING STOCK') placeInvestSearch(g); else is.wrap.remove();
   });
   rt.addEventListener('tick', onTick);
 
   return () => {
     rt.removeEventListener('tick', onTick);
-    bar.remove(); rs.wrap.remove(); is.wrap.remove(); style.remove();
-    const tb = document.querySelector('#research-topbar');
-    if (tb) tb.classList.remove('bdt-ls-bar');
+    bar.remove(); is.wrap.remove(); style.remove();
   };
 });

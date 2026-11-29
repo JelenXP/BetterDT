@@ -203,7 +203,9 @@ static bool ValidModName(const std::string &s) {
 
 // Official mods that a newer game version made redundant. An update by an older BetterDT keeps them in mods.json
 // (as if they were the player's own), so they are left out here and their files are deleted at start.
-static const char *const kRetiredMods[] = { "vacation-tools.js", "update-all.js", "os-upgrade-all.js" };
+// Game 1.7 has its own Research all (tab or all tabs), All to max for stores and for employees.
+static const char *const kRetiredMods[] = { "vacation-tools.js", "update-all.js", "os-upgrade-all.js",
+                                            "research-all.js", "store-upgrade-all.js", "train-all.js" };
 static bool Retired(const std::string &name) {
   for (const char *r : kRetiredMods) if (name == r) return true;
   return false;

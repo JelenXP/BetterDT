@@ -115,11 +115,15 @@ function reviewAspects(fn, device) {
       // Sys.SetVar <var> = <array>.Width − 1, or ("ON" = device col) ? <array A>.Width − 1 : <array B>.Width − 1
       if (a[0] === -1 && Array.isArray(p[0]) && p[0][0] === 11) {
         const x = exprOf(p[1]), objs = x ? x.nodes.filter(n => Array.isArray(n) && n[0] === 1 && n[2] === 120).map(n => n[1]) : [];
-        const choice = x && /^"ON"===t\.ExpObject\(0,n\.GetValue\(\),(\d+)\)\?o\.ExpObject\(\)-1:a\.ExpObject\(\)-1$/.exec(x.src.replace(/^[^]*return\(\)=>/, '').replace(/}$/, ''));
+        // the minifier names the nodes differently in every game version: which array is "ON" comes from the node order
+        const choice = x && /^"ON"===[a-z]\.ExpObject\(0,[a-z]\.GetValue\(\),(\d+)\)\?([a-z])\.ExpObject\(\)-1:([a-z])\.ExpObject\(\)-1$/.exec(x.src.replace(/^[^]*return\(\)=>/, '').replace(/}$/, ''));
+        const nodeOf = (v) => { const m = new RegExp('\\b' + v + '=e\\._GetNode\\((\\d+)\\)').exec(x.src); return m ? +m[1] : -1; };
         if (x && choice && objs.length === 2) {
+          const onFirst = nodeOf(choice[2]) < nodeOf(choice[3]);
+          const [onObj, offObj] = onFirst ? objs : [objs[1], objs[0]];
           gen = { sid: p[0][1], arrays: [
-            { obj: objs[0], array: OBJ[objs[0]], bornCol: null, when: { col: +choice[1], on: true } },
-            { obj: objs[1], array: OBJ[objs[1]], bornCol: null, when: { col: +choice[1], on: false } }] };
+            { obj: onObj, array: OBJ[onObj], bornCol: null, when: { col: +choice[1], on: true } },
+            { obj: offObj, array: OBJ[offObj], bornCol: null, when: { col: +choice[1], on: false } }] };
           genVars.set(gen.sid, gen);
         } else if (x && /=>[a-z]\.ExpObject\(\)-1}?$/.test(x.src) && objs.length === 1) {
           gen = { sid: p[0][1], arrays: [{ obj: objs[0], array: OBJ[objs[0]], bornCol: null }] };
@@ -423,7 +427,7 @@ const ratingSids = [];
 (function walk(a) {
   if (!Array.isArray(a)) return;
   if (isEvent(a)) {
-    for (const act of arr(a[7])) if (exprs(act[6]).some(x => /Math\.round\(\(t\.GetValue\(\)\+n\.GetValue\(\)\+o\.GetValue\(\)\+a\.GetValue\(\)\)\/4\)/.test(x.src))) ratingSids.push(act[3]);
+    for (const act of arr(a[7])) if (exprs(act[6]).some(x => /Math\.round\(\([a-z]\.GetValue\(\)\+[a-z]\.GetValue\(\)\+[a-z]\.GetValue\(\)\+[a-z]\.GetValue\(\)\)\/4\)/.test(x.src))) ratingSids.push(act[3]);
     for (const c of arr(a[8])) walk(c);
     return;
   }

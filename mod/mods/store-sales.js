@@ -10,7 +10,9 @@
 // fully, the second half, the third a quarter… More devices released in the whole game add up to 20 % to a profit
 // (+12 % at 10).
 // Fixes of the game: a sold store brings 35 % of its price and of its upgrades (the game paid 35 % of the price ×
-// the number of stores in the country for each store, so 100 stores sold for 35× what they cost), and opening the
+// the number of stores in the country for each store, so 100 stores sold for 35× what they cost); since game 1.7 the
+// game has its own sell price (20 % of the store's price, more with a perk), which the mod keeps after every run of
+// MyShopsEngine (that still writes the old price), and opening the
 // stores menu no longer adds one more day of profit (the menu runs MyShopsEngine too; the mod adds the profit only
 // in the daily run, before MyShopsEngine_AddDemand).
 // Nothing is saved: without the mod the game computes the next day its own way.
@@ -102,6 +104,7 @@ BetterDTKit.mod('store-sales', {
 
   // ── the daily numbers of the stores ─────────────────────────────────────────────────────────────────────
   let month = null;
+  const gameSell = typeof globalThis.syncEconomyPerks === 'function';
   function recompute() {
     const my = arr('ArrayMyShops'), shops = arr('ArrayShops');
     const s = refresh();
@@ -109,10 +112,13 @@ BetterDTKit.mod('store-sales', {
       if (!(num(my.getAt(i, COL.STORES)) > 0)) continue;
       const exp = num(my.getAt(i, COL.EXP));
       my.setAt(Math.max(0, Math.round(exp + C.profit(num(my.getAt(i, COL.REV)), exp, s.boost, s.exp))), i, COL.REV);
-      my.setAt(C.sellValue(num(shops.getAt(i, 0)), num(my.getAt(i, COL.LEVEL))), i, COL.SELL);
+      if (!gameSell) my.setAt(C.sellValue(num(shops.getAt(i, 0)), num(my.getAt(i, COL.LEVEL))), i, COL.SELL);
       // the profit of the month stays as before the game's run; the daily run adds it (below)
       if (month && month.has(i)) my.setAt(month.get(i), i, COL.MONTH);
     }
+    // game 1.7: the game's own sell price (a share of the store's price, with the perk), which MyShopsEngine still
+    // overwrites with the old one until the next day
+    if (gameSell) { try { globalThis.syncEconomyPerks(rt); } catch (e) { kit.warn('syncEconomyPerks: ' + ((e && e.message) || e)); } }
   }
   const engineOk = kit.wrapCalls('MyShopsEngine', {
     before() {
