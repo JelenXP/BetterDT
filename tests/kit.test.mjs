@@ -171,6 +171,14 @@ test('sales multipliers: their product while the sales run, the decay kept, gone
   KIT._sales.on(['ArrayTV']);
   assert.ok(Math.abs(tv.getAt(0, 0, 2) - 47 * 1.2) < 1e-9);
   KIT._sales.off();
+  // a factor below 1 and a decay larger than what the game read: the game writes 0 and the device stays at 0
+  b.salesMultiplier(() => 0.5);
+  pop.set('1:0', 2);
+  KIT._sales.on(['ArrayTV']);
+  assert.ok(tv.getAt(1, 0, 2) < 2);
+  tv.setAt(0, 1, 0, 2);
+  KIT._sales.off();
+  assert.equal(pop.get('1:0'), 0);
   delete rt.objects.ArrayTV;
 });
 

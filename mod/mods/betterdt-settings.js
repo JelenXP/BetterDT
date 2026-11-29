@@ -265,7 +265,9 @@
       };
       a.setAt = function (v, x, y, z) {
         const r = z === POP && read.get(x + ':' + y);
-        if (r) { v = Math.max(0, v - r.v * (r.f - 1)); read.delete(x + ':' + y); }
+        // a device the game sold out of popularity (it writes 0) stays at 0: with a factor below 1 the difference
+        // would otherwise leave it a tiny popularity for ever, and the game would keep it on sale
+        if (r) { v = v > 0 ? Math.max(0, v - r.v * (r.f - 1)) : 0; read.delete(x + ':' + y); }
         return set.apply(this, [v, x, y, z]);
       };
       popPatched.push(a);
