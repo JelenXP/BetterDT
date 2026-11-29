@@ -11,13 +11,6 @@ game file and does not touch your saves.
 
 - **Hiring (FIND EMPLOYEES):** a second button next to every agency keeps searching until your office is
   full. With **AUTO-HIRE** (checkbox in the top right) everyone found is hired right away.
-- **Training (UPGRADE EMPLOYEES):** the game's button says which profession it upgrades (**UPGRADE DESIGNERS**:
-  one step for everyone), and **ALL TO MAX** under it trains everyone of all professions to the maximum level, as
-  long as you have money and research points (it shows about how many points and how much money that takes).
-- **Research (RESEARCH LAB):** next to the game's own button (renamed **Research tab**: the tab you have open,
-  recommended functions first, at most half of your money) **Research all** researches everything on all tabs, for
-  research points and money. It is greyed out when you cannot afford all of it; hovering it shows the price, and a
-  click first asks with the price.
 - **Lab automation (RESEARCH LAB):** an **AUTOMATION** button on the investing window and in the lab: buy automatic collecting of
   the lab's points, automatic renewal of a project with the last amount (+10 % fee) and a breakthrough focus on a
   device and its area (3× as often, its area 2× more).
@@ -50,8 +43,6 @@ game file and does not touch your saves.
   Samsong, … (game 1.4+), without downloading and loading the names file in the game's editor.
 - **Unlimited shares (INVESTING):** the exchange offers as many shares of a company as you can afford, so one
   purchase can go up to the game's own 49 % limit instead of a few percent at a time. Based on a mod by **M1lan.**
-- **Stores (MY STORES):** next to the game's **Upgrade all** (one round), **All to max** keeps upgrading every
-  store for as long as the money lasts (it asks first and says how much it will spend).
 - **Fixed FPS at full speed, above 165:** with a high fixed FPS the game used to run slower (at 240 FPS about 78 %
   of normal speed, at 500 FPS about 37 %), so game 1.6 caps it at 165. With the slowdown fixed, BetterDT lets you go
   higher (Settings → BetterDT → Mods; in practice up to about 200 FPS, the browser's limit).
@@ -83,8 +74,8 @@ game file and does not touch your saves.
 - **Chip compare:** in the device designer, "Compare" next to the CPU or GPU model pins the chosen chip; the arrows
   choose another one (a manufacturer's, a custom or your own) and a panel shows both side by side: parameters with
   the change in %, the designer's bars and the production cost.
-- **Search and scroll bars (RESEARCH LAB, INVESTING):** a search field finds a research project in any tab or a
-  company by name and jumps to it; the long lists get a scroll bar you can drag or click.
+- **Search and scroll bars (RESEARCH LAB, INVESTING):** a search field finds a company by name and jumps to it; the
+  long lists (the research tabs, the companies) get a scroll bar you can drag or click.
 - **Steady hover:** texts in the device editors no longer shake when the cursor is at their edge.
 - **Inspector (for modders, off by default):** F9 shows what is under the cursor: the screen, the game's objects
   with type, UID, layer and instance variables, and the HTML element. Ctrl+C copies an entry for `spec.uids`.
@@ -132,7 +123,6 @@ or ask on [Discord](https://discord.gg/JdQEMNNTrN).
   high-performance GPU switch, buttons that open the mods folder, the log, the GitHub releases and the Discord.
 - **Mods:** an on/off switch for every mod (with a note when it does not fit the game version) and the mod options:
   - hire-tools: hire everyone found automatically,
-  - train-all: mute the click sounds while training,
   - autosave: save every N game days (default 90, 5 to 360; also in the game's own settings),
   - fixed-fps: the FPS used when the game's limit is set to 165 (165 to 360, default 165 = the game's own),
   - low-end: limit to 30 FPS, turn off blur (both off by default; take effect right away),
@@ -179,28 +169,6 @@ its own layer.
   the same profession found earlier are hired too while there is room. The result is shown next to the number
   found ("Hired: 2"). Whoever does not fit stays in HIRE EMPLOYEES and the game shows "no free space".
 
-### `train-all.js`: train everyone (UPGRADE EMPLOYEES)
-- Game 1.6 has its own **UPGRADE ALL** button in the left panel: one training step for every employee of the
-  selected profession, all or nothing. The mod renames it to **UPGRADE DESIGNERS** (the profession as the game
-  shows it, so it changes when you switch professions) and puts a second button in the same look under it:
-  **ALL TO MAX (N)**, where N is the number of employees of all professions who are not at MAX LEVEL yet. A
-  click goes through every profession (the tabs on the left, the shown one first) and all its
-  pages and trains until everyone is at the maximum or the money or research points run out; then the profession
-  you had open is shown again. To fit both, the game's button is made a little lower. Both buttons appear and
-  disappear together, with the game's animation.
-- Under the label, like the price on the game's button: about how many research points and how much money it takes
-  to get everyone to the maximum (red when you do not have that much). A training step gains 3 to 12 levels at
-  random, so it is an estimate with the average gain; in a test it was 818 points and $71.7 million, the training
-  took 831 points and $72.5 million.
-- Training clicks the game's own buttons on the cards, so the price (sum of the three levels × $1,500 and
-  ⌈sum × 0.015⌉ points), gains, salary and perks are computed by the game. The mod only switches pages (`SubPage`)
-  and clicks.
-- Sounds are muted during the batch (optional), one chime plays at the end. A summary ("Training finished: 29
-  upgrades", money and points spent) appears in the game notification. When the money runs out it is appended
-  under the game's message.
-- Tested in game 1.6: 5 professions, 81 employees, 178 upgrades in 10 s; with 2 research points the game's "not
-  enough" message.
-
 ### `game-speed.js`: faster game speed
 - The game's speed button (`#sbx-speed`) cycles through a fixed list `[1, 1.25, 1.5]`. The mod catches its click
   first (capture listener on the button) and goes to the next of `[1, 1.25, 1.5, …]` plus the speeds turned on in
@@ -235,25 +203,6 @@ its own layer.
   names) on the start page, so the mod checks the table every 2 seconds. If fewer than half of the game's names
   are found, the mod turns itself off. Turning it off brings the game's names back after a restart, unless the
   editor saved them in the meantime (its reset buttons undo that).
-
-### `store-upgrade-all.js`: all stores to max (MY STORES)
-- The game upgrades the stores of one country at a time: pick the country on the left, then **PAY ALL** (all six
-  areas) or the price button of one area. Since game 1.5 its **UPGRADE ALL** button in the top bar does one round
-  (PAY ALL once in every country, only when all of it is affordable).
-- Right next to it, in the same look (the game's button moves a little to the left to make room), **All to max**
-  clicks PAY ALL in every country, round after round, while the money lasts; when no full round is affordable any
-  more, the cheapest single areas are bought with the rest. A click first asks: a dry run of the same rounds (with
-  the game's price formula and random gains) shows about how much money it will spend and the store levels after
-  it. The button shows the progress, a click on it stops, and at the end the game's message says how many upgrades
-  were bought for how much. It hides itself if it would cover the money in the top bar.
-- Every upgrade is a click on the game's own PAY ALL or area button (the same as with the mouse), so the price
-  check, paying, the random gains, the store level and the demand are the game's code. The mod only picks the
-  country (`MiniPage`, as a click on the country does), clicks, and opens the country you had open again at the end.
-  Before every click it computes the price with the game's formula (`ArrayShops` base price × (5 + √ average
-  quality) / 100 × stores, −10 % with the perk); when the game takes a different amount, the mod stops and turns
-  itself off. Sounds are muted during the batch and one plays at the end.
-- Tested in game 1.6: from $15.4 billion "to the max" bought 26 161 upgrades and left less than the cheapest next
-  upgrade.
 
 ### `unlimited-shares.js`: unlimited shares (INVESTING)
 Based on the "unlimited shares" mod by **M1lan.** – thank you!
@@ -380,25 +329,6 @@ Based on the "prevent retirement" mod by **M1lan.** – thank you!
 - Like the game, it counts from the day a game is started or loaded.
 - Tested on a copy with file writes blocked: with the interval set to 30, it saved every 30 days over 700 game days.
 
-### `research-all.js`: Research all
-- **The game's button (game 1.4+):** **Research all** in the top bar of the research page researches only the tab
-  you have open on the left (and, when a category is picked in the top bar, only its cards), recommended functions
-  first, with all research points but at most half of the money (`planResearchAll`), so often only a part. It asks
-  first with the levels, functions and cost. The mod renames it to **Research tab** so the two are told apart.
-- **Ours:** **Research all** right next to it, styled with a copy of the CSS of the game's button: everything still
-  open on all tabs, the game's own list for its sandbox button (`debugResearchAllTargets()`). In sandbox mode, where
-  the game's button is free and researches everything, the mod stays off.
-- Price = remaining levels × price per level (`ArrayResearch` columns 1 and 2, the same the cards show). The button
-  gets the game's grey `rc-all-empty` look and ignores clicks when nothing is left or the points or money are not
-  enough for all of it. A click first opens a confirmation with the price and the number of levels
-  (`BetterDTUI.dialog`, the BetterDT dialog that other mods can use too).
-- Every level is a click on the research card, so the game checks the price, deducts the tax, pays and raises
-  the level itself (the card click reaches the game's `research-buy-signal` event synchronously). Other tabs are
-  opened like a click on them does (`MiniPage`, `Research_ButtonsOpacity`, `ResearchPage`), and the tab you had open
-  comes back at the end. Sounds are muted during the batch (one plays at the end); if the game rejects a click,
-  the mod stops. Functions that only become available after others are researched are left for the next click.
-
-
 ### `auto-research.js`: Auto research
 - **Ticking:** an **Auto** box in the top right corner of every research card (researched ones too: the game offers
   more levels when new parts come to the market) and **Auto: whole tab** in the top bar for all cards of the tab
@@ -495,7 +425,8 @@ Based on the "prevent retirement" mod by **M1lan.** – thank you!
   popularity) and the experience bonus.
 - Fixes of the game: a sold store brings 35 % of its price and of what its upgrades cost (the game paid 35 % of the
   price × the number of stores in the country for each store sold, so 100 stores sold for about 35× what they
-  cost), and opening the stores menu no longer adds one more day of profit (the menu runs `MyShopsEngine` too; the
+  cost). Game 1.7 has its own sell price (20 % of the store's price, more with a perk); the mod keeps that one,
+  because `MyShopsEngine` still writes the old price until the next day. Opening the stores menu no longer adds one more day of profit (the menu runs `MyShopsEngine` too; the
   mod adds the profit only in the daily run, before `MyShopsEngine_AddDemand`).
 - Nothing is saved; without the mod the game computes the next day its own way. The upgrade prices are the game's.
 - Tested in game 1.6 on a late save (stores in all 135 countries): the profit was 23 % of the game's (20 % + 15 %
@@ -641,15 +572,12 @@ Based on the "prevent retirement" mod by **M1lan.** – thank you!
   with an Intel CPU pinned against an own CPU, and a phone SoC.
 
 ### `list-search.js`: search and scroll bars (RESEARCH LAB, INVESTING)
-- **Research:** a search field at the start of the research top bar looks through the projects of all tabs (names in
-  the game's language, accents ignored, matches at the start first). Picking one opens its tab, scrolls the list to
-  it and makes it flash briefly. The top bar stays one row of the same height on every tab: with many device tabs
-  the search field gets narrower, so the cards do not jump when you switch tabs.
+- **Research:** game 1.7 has its own search over all tabs, so the mod only adds the scroll bar to the list of tabs.
 - **Investing:** a search field in the header finds a company of the list on the left; picking one scrolls to its
   card and opens it as if clicked.
-- **Scroll bars:** both lists get a scroll bar in the game's colours (drag the thumb or click the track). The
-  company list, which the game lets scroll past its end, stops at the first and the last card.
-- Keys typed into the fields do not reach the game (Escape closes the results, not the screen).
+- **Scroll bars:** both lists get a scroll bar in the game's colours (drag the thumb or click the track). Both lists,
+  which the game lets scroll past their end, stop at the first and the last item.
+- Keys typed into the field do not reach the game (Escape closes the results, not the screen).
 
 ### `steady-hover.js`: steady hover
 - **The problem:** in the device editors a hovered label slides 20 px to the right. With the cursor over its first
@@ -684,9 +612,7 @@ is registered through `BetterDTKit` (in `betterdt-settings.js`) with a list of w
   no longer fits (wrong type, layer or size), the object of that type and layer with that size nearest to the old
   position is used instead, and the settings note it.
 - **While running:** errors in a mod's timers and listeners are counted; after 20 the mod is stopped and cleaned
-  up (`dispose`). Mods also check their own results: `research-all` stops when the price paid differs from the
-  computed one, `autosave` gives the game
-  its own autosave back when the game stops calling `tickAutoSave()`, `hire-tools` charges the price shown on the
+  up (`dispose`). Mods also check their own results: `autosave` gives the game its own autosave back when the game stops calling `tickAutoSave()`, `hire-tools` charges the price shown on the
   agency card, and `game-speed` steps aside when the game itself styles ×2 / ×3.
 
 What it shows the player:
@@ -769,7 +695,8 @@ helpers: `example.js` and `probe.js` (with `probe-server.mjs` it sends the runti
   version in `mods/betterdt-version.txt`, and only then replaces the files. The loaded DLL is renamed to
   `BetterDT_x64.old` and deleted on the next start; the new version is used after a restart.
   `mods\mods.json` keeps any mods you added yourself. Official mods that a game update made redundant
-  (`vacation-tools.js`, `update-all.js`, `os-upgrade-all.js` since game 1.5/1.6) are skipped and their files deleted
+  (`vacation-tools.js`, `update-all.js`, `os-upgrade-all.js` since game 1.5/1.6; `research-all.js`,
+  `store-upgrade-all.js`, `train-all.js` since game 1.7) are skipped and their files deleted
   when the game starts. The zip is uncompressed so the loader can read it
   without an inflate library. `mods/betterdt-version.txt`:
 
@@ -778,7 +705,7 @@ helpers: `example.js` and `probe.js` (with `probe-server.mjs` it sends the runti
   version 0.3.2
   change 0.3.2 <release notes line>     (the whole history from loader/CHANGES.txt, newest first)
   note <release notes line>             (for BetterDT up to 0.3.1, which only reads these)
-  mods betterdt-settings.js os-perf.js hire-tools.js train-all.js autosave.js
+  mods betterdt-settings.js os-perf.js hire-tools.js autosave.js
   ```
   The new-version dialog lists the notes of every version newer than the installed one (at most 12 lines).
 - **Restart:** "Restart now" starts the exe again with `BETTERDT_WAIT_PID` set (the environment Steam gave the

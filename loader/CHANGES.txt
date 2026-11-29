@@ -1,5 +1,16 @@
 # Release notes shown in the game's update dialog: "<version> <one line>", newest first.
 # package.ps1 puts all of them into the release zip; the game shows the ones newer than the installed version.
+0.4.1 Game 1.7: its own Research all, All to max for stores and employees and research search replace BetterDT's
+0.4.1 Auto research: tick "Auto" on a research card and its new levels are researched by themselves
+0.4.1 Lab automation: buy automatic collecting, automatic project renewal (+10 % fee) and a breakthrough focus
+0.4.1 Devicesgram auto posting: everything you can post goes out every day (−15 % likes and followers)
+0.4.1 Stores sell your devices: stores earn a little on their own and a lot while new, good devices are on sale
+0.4.1 Stores: the stores menu no longer adds a day of profit, a sold store gets the game's price of 1.7
+0.4.1 Chip compare: pin a CPU or GPU in the device designer and compare it with another one, your own chips too
+0.4.1 Fair specs: research for your own CPU and GPU keeps up with the best competing part
+0.4.1 Own CPU editor: the integrated GPU's core clock and texture units move the bars, latencies count more
+0.4.1 Modder tools: a mod is loaded again when you save it, F10 opens the modder panel, errors show in the game
+0.4.1 Create a mod: a new mod from a template in one click (Settings > BetterDT > Mods)
 0.4.1-beta.3 Modder tools (Settings > BetterDT > Mods): a mod is loaded again as soon as you save its files, no restart
 0.4.1-beta.3 Modder tools: F10 opens the modder panel (variables, changes, tables, texts, functions, calls, console)
 0.4.1-beta.3 Create a mod: a new mod from a template in one click, its folder opens
