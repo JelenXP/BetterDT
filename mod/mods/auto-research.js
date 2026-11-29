@@ -20,9 +20,9 @@
 // on every screen. Like the click, the price is deducted from the month's taxable profit: written to the tax table
 // and read back by the game's reloadTaxesFromArray (the tax table holds the month's revenue and profit; the
 // breakdown it does not hold only feeds the game's debug output, and a loaded save starts without it too).
-// The levels offered are the game's own list (debugResearchAllTargets), with the parts on the market counted again for
-// the cards that list leaves out until the research screen is drawn again; the recommended cards are the game's too
-// (debugResearchCategoryFlags). If the game takes a different price than its research table says, the mod stops.
+// The levels offered are counted the way the game counts them (the parts on the market, from the game's research card
+// table), and the card's top in the research table is brought up to date first, as the game does when it draws the
+// card's tab; the recommended cards are the game's (debugResearchCategoryFlags). If the game takes a different price than its research table says, the mod stops.
 //
 // The ticked cards are kept in BetterDT settings for each company (a hash of its name: two saves of one company
 // share them); the card names for the messages are remembered from the research screen (browser storage).
@@ -158,36 +158,46 @@ BetterDTKit.mod('auto-research', {
     console.log = () => { };
     try { return fn(); } finally { console.log = orig; }
   }
-  // The game's list counts the parts on the market, which can be one more than its research table allows (a card with
-  // 5 levels, 6 parts on the market): its ResearchEngine stops at the table's top, and so does the list here.
-  // The game's list also leaves out every card that was at its top level when the research screen was last drawn (it
-  // reads the last drawn tab, ArrayResearchPage_Temp, for that), so a new level of such a card would only come once
-  // the player opens the screen again (cards unlocked by a date as well as cards with new parts). So for the ticked
-  // cards the level the game offers is counted here the way the game counts it (its _CATEGORY_ROWS, taken into
-  // lib-review-data.js): from the card's start day, the parts of its array on the market today, or the research
-  // table's top for a card without an array.
-  function offered(id, card, day) {
-    const top = Number(arr('ArrayResearch').getAt(id, 0)) || 0;
-    if (day < (card[0] || 0)) return 0;
-    if (!card[1]) return top;
+  // The level the game offers, counted the way the game counts it (its _CATEGORY_ROWS, taken into lib-review-data.js):
+  // from the card's start day, the parts of its array on the market today, or the research table's top for a card
+  // without an array. The game's own list (debugResearchAllTargets) is not enough: it leaves out every card that was
+  // at its top level when the research screen was last drawn (it reads the last drawn tab, ArrayResearchPage_Temp).
+  // The research table's top of a card with an array is stale the same way: the game writes the count of the parts
+  // on the market there (ArrayResearch X, 0) only when it draws the card's tab (Research_ButtonsOpacity), and its
+  // ResearchEngine researches no level above it. So before a card is researched its top is written here the same way.
+  const cardOf = (id) => {
+    const R = globalThis.BDTReviewData || {};
+    if (R.researchCards) return R.researchCards[id] || null;
+    const r = R.research && R.research[id];
+    return r ? [r.start || 0, r.array, r.bornCol] : null;
+  };
+  function partsOnMarket(card, day) {
     const o = rt.objects[card[1]], parts = o && o.getFirstInstance();
-    if (!parts) return 0;
-    let max = 0;
-    for (let x = 0; x < parts.width; x++) if ((Number(parts.getAt(x, card[2] | 0)) || 0) <= day) max++;
-    return top > 0 ? Math.min(max, top) : max;
+    if (!parts) return -1;
+    let n = 0;
+    for (let x = 0; x < parts.width; x++) if ((Number(parts.getAt(x, card[2] | 0)) || 0) <= day) n++;
+    return n;
+  }
+  function offered(id, card, day) {
+    if (day < (card[0] || 0)) return 0;
+    if (!card[1]) return Number(arr('ArrayResearch').getAt(id, 0)) || 0;
+    return Math.max(0, partsOnMarket(card, day));
+  }
+  // the research table's top of the card, as the game writes it when it draws the card's tab
+  function syncTop(id) {
+    const c = cardOf(id);
+    if (!c || !c[1]) return;
+    const n = partsOnMarket(c, today());
+    if (n >= 0 && Number(arr('ArrayResearch').getAt(id, 0)) !== n) arr('ArrayResearch').setAt(n, id, 0, 0);
   }
   function targets() {
-    const out = new Map(), a = arr('ArrayResearch'), top = (id) => Number(a.getAt(id, 0)) || 0;
-    for (const [id, to] of quiet(() => globalThis.debugResearchAllTargets())) out.set(id, top(id) > 0 ? Math.min(to, top(id)) : to);
-    const R = globalThis.BDTReviewData || {}, day = today();
-    const card = (id) => (R.researchCards ? R.researchCards[id]
-      : R.research && R.research[id] ? [R.research[id].start || 0, R.research[id].array, R.research[id].bornCol] : null);
+    const out = new Map(), day = today();
     for (const id of cards.keys()) {
-      const c = card(id);
-      if (!c) continue;
-      const to = offered(id, c, day);
-      if (to > level(id) && to > (out.get(id) || 0)) out.set(id, to);
+      const c = cardOf(id);
+      if (c) out.set(id, offered(id, c, day));
     }
+    // a card the table does not know (a newer game): the game's own list
+    for (const [id, to] of quiet(() => globalThis.debugResearchAllTargets())) if (!out.has(id)) out.set(id, to);
     return out;
   }
   function recommended() {
@@ -256,6 +266,7 @@ BetterDTKit.mod('auto-research', {
     for (const id of r.buys) count.set(id, (count.get(id) || 0) + 1);
     let done = 0, paidRp = 0, paidUsd = 0, stop = '', mismatch = '';
     for (const [id, n] of count) {
+      syncTop(id);
       const lvl = level(id), rp = Number(gv.ResearchCoins), money = Number(gv.Budget), c = cost(id);
       if (n > 1) {
         arr('ArrayMyResearch').setAt(lvl + n - 1, id, 0, 0);
