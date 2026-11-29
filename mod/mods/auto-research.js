@@ -20,7 +20,8 @@
 // on every screen. Like the click, the price is deducted from the month's taxable profit: written to the tax table
 // and read back by the game's reloadTaxesFromArray (the tax table holds the month's revenue and profit; the
 // breakdown it does not hold only feeds the game's debug output, and a loaded save starts without it too).
-// The levels offered are the game's own list (debugResearchAllTargets), and so are the recommended cards
+// The levels offered are the game's own list (debugResearchAllTargets), with the parts on the market counted again for
+// the cards that list leaves out until the research screen is drawn again; the recommended cards are the game's too
 // (debugResearchCategoryFlags). If the game takes a different price than its research table says, the mod stops.
 //
 // The ticked cards are kept in BetterDT settings for each company (a hash of its name: two saves of one company
@@ -159,11 +160,22 @@ BetterDTKit.mod('auto-research', {
   }
   // The game's list counts the parts on the market, which can be one more than its research table allows (a card with
   // 5 levels, 6 parts on the market): its ResearchEngine stops at the table's top, and so does the list here.
+  // The game's list also leaves out every card that was at its top level when the research screen was last drawn (it
+  // reads the last drawn tab, ArrayResearchPage_Temp, for that), so a new level of such a card would only come once
+  // the player opens the screen again. For the ticked cards with a dated part array the level the game offers is
+  // counted here the way the game counts it: the parts of the array on the market today (lib-review-data.js).
   function targets() {
-    const out = new Map(), a = arr('ArrayResearch');
-    for (const [id, to] of quiet(() => globalThis.debugResearchAllTargets())) {
-      const top = Number(a.getAt(id, 0)) || 0;
-      out.set(id, top > 0 ? Math.min(to, top) : to);
+    const out = new Map(), a = arr('ArrayResearch'), top = (id) => Number(a.getAt(id, 0)) || 0;
+    const cap = (id, to) => (top(id) > 0 ? Math.min(to, top(id)) : to);
+    for (const [id, to] of quiet(() => globalThis.debugResearchAllTargets())) out.set(id, cap(id, to));
+    const D = globalThis.BDTReviewData && BDTReviewData.research, day = today();
+    if (D) for (const id of cards.keys()) {
+      const r = D[id], o = r && rt.objects[r.array], parts = o && o.getFirstInstance();
+      if (!parts || day < (r.start || 0)) continue;
+      let max = 0;
+      for (let x = 0; x < parts.width; x++) if ((Number(parts.getAt(x, r.bornCol)) || 0) <= day) max++;
+      const to = cap(id, max);
+      if (to > level(id) && to > (out.get(id) || 0)) out.set(id, to);
     }
     return out;
   }
