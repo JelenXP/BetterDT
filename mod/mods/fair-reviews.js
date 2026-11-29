@@ -19,6 +19,8 @@
 // price and the strong ones more). The average badges of the review screen show the final rating too.
 // The upper row of reviews is headed "Best ratings", the lower one "Worst ratings". Under the reviews a strip shows
 // every category with its score once all 4 reviews are in; the 2 best are framed green, the 2 worst red.
+// The game's "Analyze reviews" panel (game 1.7) gets the aspects as scored here: the ones the 4 reviews come from are
+// the ones tagged "In reviews", and each aspect shows the text and score band of its own score.
 // Other mods can add categories and the cost the price review judges the markup against (BDTReviewExt,
 // lib-review-core.js): parts-reviews.js adds the operating system, the processor and the graphics card,
 // own-chip-savings.js the cost.
@@ -117,7 +119,9 @@ BetterDTKit.mod('fair-reviews', {
   // the 4 reviews: text with the game's closing phrase for its score, summary, score
   function write(l) {
     const text = arr('ArrayReviews_Text'), rev = arr('ArrayReviews'), L = lang();
+    const used = [];   // the aspect text each review shows (-1: a category without an aspect of the game)
     l.shown.forEach((c, k) => {
+      used[k] = -1;
       const score = l.scores[c], closing = rev.getAt(0, randInt(...D.closing[C.reviewBand(score)]));
       let review, summary;
       const ext = globalThis.BDTReviewExt.categories.get(c);
@@ -130,12 +134,26 @@ BetterDTKit.mod('fair-reviews', {
         const own = l.aspects.filter(a => a.cat === c).sort((p, q) => p.score - q.score);
         const a = k < 2 ? own[own.length - 1] : own[0];
         review = String(rev.getAt(0, a.idx)); summary = String(rev.getAt(1, a.idx));
+        used[k] = a.idx;
       }
       text.setAt(review + ' ' + closing, k, 0);
       text.setAt(summary, k, 1);
       gv['ReviewRating_' + (k + 1)] = Math.round(score);
     });
     finals.set(l.fn + ':' + l.y, l.final);
+    analysisEntries(l, used);
+  }
+  // Game 1.7's "Analyze reviews" panel lists the entries of ArrayReviews_Temp (each with the text and the score range
+  // of its index) and tags the first 4 as "In reviews". The entries are written again here: first the aspects the 4
+  // shown reviews come from (in their order, -1 for a review of a category the game has no aspect for: the panel
+  // skips it but counts its place), then every other scored aspect, each with the text index of its own score.
+  function analysisEntries(l, used) {
+    const temp = arr('ArrayReviews_Temp');
+    if (!temp) return;
+    const rest = l.aspects.map(a => a.idx).filter((i, n, all) => !used.includes(i) && all.indexOf(i) === n);
+    const list = [...used, ...rest];
+    temp.setSize(list.length, 1, 1);
+    list.forEach((v, x) => temp.setAt(v, x, 0, 0));
   }
 
   // review(fn) for tests: runs the game's review function first
