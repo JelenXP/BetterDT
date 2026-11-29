@@ -2,6 +2,8 @@
 # package.ps1 puts all of them into the release zip; the game shows the ones newer than the installed version.
 0.4.1 Game 1.7: its own Research all, All to max for stores and employees and research search replace BetterDT's
 0.4.1 Auto research: tick "Auto" on a research card and its new levels are researched by themselves
+0.4.1 Fair reviews: the game's review analysis shows the parameters as the reviews rated them
+0.4.1 Office: devices whose sales have ended no longer stay in the sales panel at 0 %
 0.4.1 Lab automation: buy automatic collecting, automatic project renewal (+10 % fee) and a breakthrough focus
 0.4.1 Devicesgram auto posting: everything you can post goes out every day (−15 % likes and followers)
 0.4.1 Stores sell your devices: stores earn a little on their own and a lot while new, good devices are on sale
